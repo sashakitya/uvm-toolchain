@@ -5,6 +5,7 @@ from uvm.decoder import decode
 from uvm.spec import ADDRESS_WIDTH, COMMANDS, Instruction
 
 # Этап 3: модуль создан. Есть загрузка константы, чтение и запись.
+# Этап 4: добавлена команда побитового "не" (обработчик bitwise_not).
 
 DATA_MEMORY_SIZE = 1 << ADDRESS_WIDTH  # адрес в команде 13 бит, ячеек 8192
 WORD_BITS = 32                          # разрядность ячейки и элемента стека
@@ -28,6 +29,7 @@ class Machine:
             "LOAD_CONST": self.load_const,
             "READ": self.read,
             "WRITE": self.write,
+            "NOT": self.bitwise_not,  # Этап 4: новая команда
         }
 
     def run(self) -> None:
@@ -77,6 +79,15 @@ class Machine:
         address = self.pop()
         self.check_address(address)
         self.memory[address] = value
+
+    def bitwise_not(self, instruction: Instruction) -> None:
+        """Побитовое "не": снятое со стека значение инвертируется.
+
+        Результат записывается в ячейку с адресом B, на стек ничего
+        не возвращается. Инверсия считается в пределах WORD_BITS бит.
+        """
+        value = self.pop()
+        self.memory[instruction.fields["B"]] = ~value & WORD_MASK
 
     def dump_range(self, first: int, last: int) -> List[Tuple[int, int]]:
         """Возвращает пары (адрес, значение) для адресов first..last."""

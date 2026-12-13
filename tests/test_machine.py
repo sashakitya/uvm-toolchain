@@ -6,6 +6,7 @@ from uvm.decoder import DecodeError
 from uvm.machine import DATA_MEMORY_SIZE, Machine, VmError
 
 # Этап 3: файл создан.
+# Этап 4: убран тест "не реализовано", проверки "не" лежат в test_alu.py.
 
 SOURCE_START = 100
 TARGET_START = 200
@@ -49,11 +50,6 @@ class CommandsTest(unittest.TestCase):
         text = f"push({DATA_MEMORY_SIZE + 1})\npush(1)\nmem[pop()] = pop()"
         with self.assertRaises(VmError):
             run_text(text)
-
-    def test_not_is_not_ready_yet(self) -> None:
-        """Побитовое "не" на этом этапе ещё не реализовано."""
-        with self.assertRaises(VmError):
-            run_text("push(1)\nmem[957] = ~pop()")
 
     def test_broken_code(self) -> None:
         """Оборванная команда в памяти команд даёт ошибку декодера."""
