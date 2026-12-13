@@ -4,9 +4,16 @@ import io
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 from typing import Callable, List, Tuple
 
-# Этап 1: файл создан.
+from uvm.assembler import assemble
+from uvm.encoder import encode_program
+
+# Этап 1: файл создан (функция run_cli).
+# Этап 3: добавлены build_binary и EXAMPLES для тестов интерпретатора.
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
 
 def temp_dir(case: unittest.TestCase) -> str:
@@ -24,3 +31,8 @@ def run_cli(
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = main(args)
     return code, out.getvalue(), err.getvalue()
+
+
+def build_binary(text: str) -> bytes:
+    """Ассемблирует текст программы и склеивает байты всех команд."""
+    return b"".join(encode_program(assemble(text)))

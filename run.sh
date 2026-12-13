@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Скрипт запуска проекта.
 #   ./run.sh asm <программа.asm> <результат.bin> [--test]   ассемблер
+#   ./run.sh vm <программа.bin> <дамп.csv> --range <от> <до>  интерпретатор
 #   ./run.sh test                                           все тесты
 set -euo pipefail
 
@@ -13,6 +14,7 @@ command="${1:-}"
 
 case "$command" in
   asm)  exec python3 -m uvm.asm_cli "$@" ;;
+  vm)   exec python3 -m uvm.vm_cli "$@" ;;
   test) exec python3 -m unittest discover -s "$ROOT/tests" -v ;;
-  *)    sed -n '2,4p' "$0"; exit 1 ;;
+  *)    sed -n '2,5p' "$0"; exit 1 ;;
 esac
