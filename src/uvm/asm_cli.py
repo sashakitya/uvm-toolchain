@@ -4,10 +4,11 @@ import sys
 from typing import List, Optional
 
 from uvm.assembler import AssemblerError, assemble
-from uvm.spec import Instruction
+from uvm.encoder import encode_program
 
-# Этап 1: модуль создан. Файл результата пока только принимается,
-# записывать в него начнём на этапе 2.
+# Этап 1: модуль создан.
+# Этап 2: вывод полей (format_fields) заменён выводом байтов, результат
+# записывается в двоичный файл, печатается его размер.
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,29 +21,32 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--test",
         action="store_true",
-        help="режим тестирования: вывести поля и значения команд",
+        help="режим тестирования: вывести байты каждой команды",
     )
     return parser
 
 
-def format_fields(instruction: Instruction) -> str:
-    """Записывает поля команды в виде 'A=0, B=110', как в спецификации."""
-    return ", ".join(f"{k}={v}" for k, v in instruction.fields.items())
+def format_bytes(chunk: bytes) -> str:
+    """Записывает байты команды как '0xE0, 0x06, 0x00', как в спецификации."""
+    return ", ".join(f"0x{byte:02X}" for byte in chunk)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Точка входа: читает программу, ассемблирует, печатает результат."""
+    """Точка входа: ассемблирует программу и пишет двоичный файл."""
     args = build_parser().parse_args(argv)
     try:
         with open(args.source, encoding="utf-8") as handle:
-            program = assemble(handle.read())
+            chunks = encode_program(assemble(handle.read()))
+        binary = b"".join(chunks)
+        with open(args.output, "wb") as handle:  # Этап 2: запись файла
+            handle.write(binary)
     except (OSError, AssemblerError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
     if args.test:
-        for instruction in program:
-            print(format_fields(instruction))
-    print(f"Ассемблировано команд: {len(program)}")
+        for chunk in chunks:
+            print(format_bytes(chunk))
+    print(f"Размер двоичного файла: {len(binary)} байт")  # Этап 2
     return 0
 
 
