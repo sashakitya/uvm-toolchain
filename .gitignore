@@ -1,0 +1,21 @@
+# служебные файлы Python
+__pycache__/
+*.py[cod]
+
+# настройки редакторов
+.idea/
+.vscode/
+*.swp
+
+# служебные файлы macOS
+.DS_Store
+
+# артефакты сборки, архивы и результаты работы программ
+build/
+dist/
+*.egg-info/
+*.zip
+*.tar
+*.tar.gz
+*.bin
+*.csv
